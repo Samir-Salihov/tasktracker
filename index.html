@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Tracker — Премиум</title>
+    <style>
+        /* ===========================
+             CSS VARIABLES & THEMES
+             =========================== */
+        :root {
+            --font-stack: 'SF Pro Display', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --radius-xl: 28px;
+            --radius-full: 9999px;
+            --transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.06);
+            --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.14), 0 8px 20px rgba(0, 0, 0, 0.08);
+            --accent: #007AFF;
+            --accent-hover: #0066d6;
+            --accent-light: rgba(0, 122, 255, 0.12);
+            --green: #34C759;
+            --orange: #FF9500;
+            --red: #FF3B30;
+            --purple: #AF52DE;
+            --pink: #FF2D55;
+            --teal: #5AC8FA;
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --bg-root: #f0f0f5;
+            --bg-surface: #f8f8fc;
+            --bg-elevated: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.68);
+            --bg-glass-heavy: rgba(255, 255, 255, 0.82);
+            --bg-glass-border: rgba(0, 0, 0, 0.07);
+            --bg-glass-border-strong: rgba(0, 0, 0, 0.12);
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --text-tertiary: #9a9a9f;
+            --text-inverse: #ffffff;
+            --fill-tertiary: rgba(0, 0, 0, 0.04);
+            --fill-secondary: rgba(0, 0, 0, 0.06);
+            --fill-primary: rgba(0, 0, 0, 0.1);
+            --sidebar-bg: rgba(248, 248, 252, 0.75);
+            --topbar-bg: rgba(248, 248, 252, 0.7);
+            --card-bg: #ffffff;
+            --kanban-col-bg: rgba(0, 0, 0, 0.025);
+            --modal-overlay: rgba(0, 0, 0, 0.35);
+            --shadow-color: rgba(0, 0, 0, 0.06);
+            --input-bg: #f5f5f7;
+            --toggle-bg: #e0e0e5;
+            --divider: rgba(0, 0, 0, 0.08);
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --bg-root: #0d0d0f;
+            --bg-surface: #141416;
+            --bg-elevated: #1c1c1e;
+            --bg-glass: rgba(30, 30, 34, 0.7);
+            --bg-glass-heavy: rgba(40, 40, 46, 0.85);
+            --bg-glass-border: rgba(255, 255, 255, 0.08);
+            --bg-glass-border-strong: rgba(255, 255, 255, 0.14);
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --text-tertiary: #6d6d72;
+            --text-inverse: #000000;
+            --fill-tertiary: rgba(255, 255, 255, 0.05);
+            --fill-secondary: rgba(255, 255, 255, 0.08);
+            --fill-primary: rgba(255, 255, 255, 0.14);
+            --sidebar-bg: rgba(22, 22, 26, 0.78);
+            --topbar-bg: rgba(22, 22, 26, 0.72);
+            --card-bg: #1c1c1e;
+            --kanban-col-bg: rgba(255, 255, 255, 0.025);
+            --modal-overlay: rgba(0, 0, 0, 0.6);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --input-bg: #2c2c2e;
+            --toggle-bg: #3a3a3d;
+            --divider: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ===========================
+             RESET & BASE
+             =========================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background: var(--bg-root);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background var(--transition-smooth), color var(--transition-smooth);
+            letter-spacing: -0.01em;
+            line-height: 1.5;
+        }
+
+        /* ===========================
+             APP LAYOUT
+             =========================== */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===========================
+             SIDEBAR
+             =========================== */
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(30px) saturate(160%);
+            -webkit-backdrop-filter: blur(30px) saturate(160%);
+            border-right: 1px solid var(--bg-glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 14px;
+            z-index: 100;
+            transition: transform var(--transition-smooth), opacity var(--transition-smooth);
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-logo .logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 14px rgba(0, 122, 255, 0.35);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            list-style: none;
+        }
+
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sidebar-nav li a:hover {
+            background: var(--fill-tertiary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-nav li a.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .sidebar-nav li a .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--divider);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-footer button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font-stack);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            width: 100%;
+            text-align: left;
+        }
+
+        .sidebar-footer button:hover {
+            background: var(--fill-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* ===========================
+             MAIN CONTENT
+             =========================== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+            position: relative;
+        }
+
+        /* ===========================
+             TOPBAR
+             =========================== */
+        .topbar {
+            height: 56px;
+            min-height: 56px;
+            background: var(--topbar-bg);
+            backdrop-filter: blur(25px) saturate(160%);
+            -webkit-backdrop-filter: blur(25px) saturate(160%);
+            border-bottom: 1px solid var(--bg-glass-border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 16px;
+            z-index: 90;
+            transition: background var(--transition-smooth);
+        }
+
+        .topbar .search-wrap {
+            flex: 1;
+            max-width: 420px;
+            position: relative;
+        }
+
+        .topbar .search-wrap input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--bg-glass-border-strong);
+            background: var(--input-bg);
+            font-family: var(--font-stack);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .topbar .search-wrap input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .topbar .search-wrap input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+            background: var(--bg-elevated);
+        }
+
+        .topbar .search-wrap .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .topbar-actions button {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            border: none;
+            background: var(--fill-tertiary);
+            cursor: pointer;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .topbar-actions button:hover {
+            background: var(--fill-secondary);
+            color: var(--text-primary);
+        }
+
+        .topbar-actions button.active-toggle {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 4px 8px;
+        }
+
+        /* ===========================
+             CONTENT AREA
+             =========================== */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 28px 40px;
+            scroll-behavior: smooth;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .content-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content-area::-webkit-scrollbar-thumb {
+            background: var(--fill-primary);
+            border-radius: 10px;
+        }
+
+        /* ===========================
+             VIEWS
+             =========================== */
+        .view {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+            animation: fadeSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===========================
+             GLASS CARD
+             =========================== */
+        .glass-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid var(--bg-glass-border);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-smooth);
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .glass-card.flat {
+            background: var(--card-bg);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        /* ===========================
+             DASHBOARD GRID
+             =========================== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 18px;
+        }
+
+        .dashboard-grid .span-2 {
+            grid-column: span 2;
+        }
+
+        .dashboard-grid .span-1 {
+            grid-column: span 1;
+        }
+
+        .dashboard-grid .span-3 {
+            grid-column: span 3;
+        }
+
+        /* Greeting */
+        .greeting-block {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .greeting-block h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .greeting-block .date-badge {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--fill-tertiary);
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            font-weight: 500;
+        }
+
+        /* Stats */
+        .stats-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .stat-chip {
+            flex: 1;
+            min-width: 90px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--bg-glass-border);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+
+        .stat-chip .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .stat-chip .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 600;
+        }
+
+        .stat-chip.accent {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+
+        /* Progress Ring */
+        .progress-ring-wrap {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .progress-ring-wrap svg {
+            transform: rotate(-90deg);
+            flex-shrink: 0;
+        }
+
+        .progress-ring-wrap .ring-bg {
+            stroke: var(--fill-secondary);
+            fill: none;
+            stroke-width: 10;
+        }
+
+        .progress-ring-wrap .ring-fg {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-info {
+            text-align: center;
+        }
+
+        .progress-info .big-percent {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            color: var(--text-primary);
+        }
+
+        .progress-info .sub-text {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        /* Mini Calendar */
+        .mini-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        .mini-calendar .day-header {
+            color: var(--text-tertiary);
+            font-weight: 600;
+            font-size: 0.7rem;
+            padding: 4px 0;
+        }
+
+        .mini-calendar .day-cell {
+            padding: 6px 2px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-primary);
+        }
+
+        .mini-calendar .day-cell:hover {
+            background: var(--fill-tertiary);
+        }
+
+        .mini-calendar .day-cell.today {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35);
+        }
+
+        .mini-calendar .day-cell.other-month {
+            color: var(--text-tertiary);
+            opacity: 0.4;
+        }
+
+        .mini-calendar .day-cell.has-task::after {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin: 2px auto 0;
+        }
+
+        .mini-calendar .day-cell.today.has-task::after {
+            background: #fff;
+        }
+
+        /* Today's Tasks */
+        .today-tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .today-task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--fill-tertiary);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .today-task-item:hover {
+            background: var(--fill-secondary);
+        }
+
+        .today-task-item.completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-tertiary);
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--fill-primary);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: #fff;
+        }
+
+        .task-checkbox.checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .task-priority-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .priority-high {
+            background: var(--red);
+        }
+
+        .priority-medium {
+            background: var(--orange);
+        }
+
+        .priority-low {
+            background: var(--teal);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-family: var(--font-stack);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+            background: var(--fill-tertiary);
+            color: var(--text-primary);
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: var(--fill-secondary);
+        }
+
+        .quick-action-btn.primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+
+        .quick-action-btn.primary:hover {
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+            background: var(--accent-hover);
+        }
+
+        /* ===========================
+             KANBAN BOARD
+             =========================== */
+        .kanban-board {
+            display: flex;
+            gap: 18px;
+            min-height: 55vh;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .kanban-column {
+            flex: 1;
+            min-width: 260px;
+            background: var(--kanban-col-bg);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid var(--bg-glass-border);
+            transition: all var(--transition-fast);
+            min-height: 300px;
+        }
+
+        .kanban-column.drag-over {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-light);
+            background: var(--bg-glass);
+        }
+
+        .kanban-col-header {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            padding: 4px 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .kanban-col-header .col-count {
+            background: var(--fill-primary);
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+        }
+
+        .kanban-task-card {
+            background: var(--bg-glass-heavy);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--bg-glass-border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            cursor: grab;
+            transition: all var(--transition-fast);
+            box-shadow: var(--shadow-sm);
+            user-select: none;
+            position: relative;
+        }
+
+        .kanban-task-card:active {
+            cursor: grabbing;
+            box-shadow: var(--shadow-xl);
+            transform: scale(1.02);
+        }
+
+        .kanban-task-card.dragging {
+            opacity: 0.5;
+            transform: rotate(2deg);
+        }
+
+        .kanban-task-card .card-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .kanban-task-card .card-meta {
+            font-size: 0.73rem;
+            color: var(--text-tertiary);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .kanban-task-card .card-actions {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .kanban-task-card:hover .card-actions {
+            opacity: 1;
+        }
+
+        .card-action-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: var(--fill-secondary);
+            cursor: pointer;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-action-btn:hover {
+            background: var(--fill-primary);
+            color: var(--text-primary);
+        }
+
+        .card-action-btn.danger:hover {
+            background: var(--red);
+            color: #fff;
+        }
+
+        /* ===========================
+             FAB
+             =========================== */
+        .fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 8px 28px rgba(0, 122, 255, 0.4);
+            z-index: 200;
+            transition: all var(--transition-spring);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 36px rgba(0, 122, 255, 0.5);
+        }
+
+        .fab:active {
+            transform: scale(0.94);
+        }
+
+        /* ===========================
+             MODAL
+             =========================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--modal-overlay);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--bg-glass-heavy);
+            backdrop-filter: blur(30px) saturate(170%);
+            -webkit-backdrop-filter: blur(30px) saturate(170%);
+            border: 1px solid var(--bg-glass-border-strong);
+            border-radius: var(--radius-xl);
+            padding: 28px 30px;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: var(--shadow-xl);
+            transform: translateY(20px) scale(0.96);
+            transition: transform var(--transition-spring);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            letter-spacing: -0.02em;
+        }
+
+        .modal .form-group {
+            margin-bottom: 14px;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 5px;
+        }
+
+        .modal input,
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--bg-glass-border-strong);
+            background: var(--input-bg);
+            font-family: var(--font-stack);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all var(--transition-fast);
+            resize: vertical;
+        }
+
+        .modal input:focus,
+        .modal select:focus,
+        .modal textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        .modal .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-full);
+            border: none;
+            font-family: var(--font-stack);
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--fill-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--fill-secondary);
+        }
+
+        .btn-danger {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        /* ===========================
+             POMODORO PANEL
+             =========================== */
+        .pomodoro-panel {
+            position: fixed;
+            right: -420px;
+            top: 0;
+            height: 100vh;
+            width: 400px;
+            max-width: 90vw;
+            background: var(--bg-glass-heavy);
+            backdrop-filter: blur(35px) saturate(180%);
+            -webkit-backdrop-filter: blur(35px) saturate(180%);
+            border-left: 1px solid var(--bg-glass-border-strong);
+            z-index: 250;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: right var(--transition-smooth);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .pomodoro-panel.open {
+            right: 0;
+        }
+
+        .pomodoro-panel .timer-display {
+            font-size: 5rem;
+            font-weight: 200;
+            text-align: center;
+            letter-spacing: -0.04em;
+            font-variant-numeric: tabular-nums;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            color: var(--text-primary);
+        }
+
+        .pomodoro-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .pomodoro-controls button {
+            padding: 12px 24px;
+            border-radius: var(--radius-full);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font-stack);
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .pomodoro-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: var(--fill-tertiary);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===========================
+             FOCUS MODE OVERLAY
+             =========================== */
+        .focus-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 350;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .focus-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .focus-overlay .focus-card {
+            background: var(--bg-glass-heavy);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            text-align: center;
+            border: 1px solid var(--bg-glass-border-strong);
+            box-shadow: var(--shadow-xl);
+            max-width: 500px;
+        }
+
+        .focus-overlay .focus-task-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .focus-overlay .btn-exit-focus {
+            margin-top: 16px;
+        }
+
+        /* ===========================
+             TOGGLE SWITCH (Apple style)
+             =========================== */
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-switch .slider {
+            position: absolute;
+            inset: 0;
+            background: var(--toggle-bg);
+            border-radius: 28px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .toggle-switch .slider::before {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            top: 2px;
+            left: 2px;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .toggle-switch input:checked+.slider {
+            background: var(--accent);
+        }
+
+        .toggle-switch input:checked+.slider::before {
+            transform: translateX(20px);
+        }
+
+        /* ===========================
+             EMPTY STATE
+             =========================== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ===========================
+             RESPONSIVE
+             =========================== */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .dashboard-grid .span-3 {
+                grid-column: span 2;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                top: 0;
+                height: 100vh;
+                z-index: 400;
+                box-shadow: var(--shadow-xl);
+                transition: left var(--transition-smooth);
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .kanban-board {
+                flex-wrap: wrap;
+            }
+
+            .kanban-column {
+                min-width: 100%;
+                flex: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .dashboard-grid .span-2,
+            .dashboard-grid .span-3 {
+                grid-column: span 1;
+            }
+
+            .content-area {
+                padding: 16px 12px 30px;
+            }
+
+            .greeting-block h1 {
+                font-size: 1.4rem;
+            }
+
+            .stats-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .kanban-board {
+                flex-direction: column;
+            }
+
+            .kanban-column {
+                min-width: 100%;
+            }
+
+            .fab {
+                bottom: 20px;
+                right: 16px;
+                width: 46px;
+                height: 46px;
+                font-size: 1.3rem;
+            }
+
+            .pomodoro-panel {
+                width: 100vw;
+                right: -100vw;
+            }
+
+            .modal {
+                width: 95%;
+                padding: 20px;
+                border-radius: var(--radius-lg);
+            }
+        }
+
+        @media (max-width: 400px) {
+            .topbar {
+                padding: 0 10px;
+                gap: 8px;
+            }
+
+            .topbar .search-wrap {
+                max-width: 160px;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Mobile sidebar overlay */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 350;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===========================
+    APP CONTAINER
+    =========================== -->
+    <div class="app-container" id="appContainer">
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">✓</div>
+                <span>TaskFlow</span>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a data-view="dashboard" class="active" id="navDashboard">
+                        <span class="nav-icon">📊</span> Панель
+                    </a></li>
+                <li><a data-view="kanban" id="navKanban">
+                        <span class="nav-icon">📋</span> Доска задач
+                        <span class="nav-badge" id="totalBadge">0</span>
+                    </a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="btnPomodoroSidebar">
+                    <span>⏱️</span> Pomodoro Timer
+                </button>
+                <button id="btnFocusModeSidebar">
+                    <span>🎯</span> Focus Mode
+                </button>
+                <div style="display:flex;align-items:center;gap:10px;padding:8px 14px;">
+                    <span style="font-size:0.85rem;color:var(--text-secondary);">🌙 Тёмная тема</span>
+                    <label class="toggle-switch" style="margin-left:auto;">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- TOPBAR -->
+            <header class="topbar">
+                <button class="hamburger" id="hamburgerBtn" aria-label="Меню">☰</button>
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Поиск задач...">
+                </div>
+                <div class="topbar-actions">
+                    <button id="btnPomodoroTop" title="Pomodoro">⏱️</button>
+                    <button id="btnFocusTop" title="Focus Mode">🎯</button>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <div class="content-area" id="contentArea">
+                <!-- DASHBOARD VIEW -->
+                <div class="view active" id="dashboardView">
+                    <!-- Greeting + Stats -->
+                    <div class="glass-card greeting-block span-3">
+                        <div>
+                            <h1 id="greetingText">Доброе утро!</h1>
+                            <p style="color:var(--text-secondary);font-size:0.9rem;">Продуктивный день начинается с
+                                ясности ✨</p>
+                        </div>
+                        <div class="date-badge" id="todayDate"></div>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="stats-row span-3">
+                        <div class="stat-chip">
+                            <div class="stat-value" id="statTotal">0</div>
+                            <div class="stat-label">Всего задач</div>
+                        </div>
+                        <div class="stat-chip accent">
+                            <div class="stat-value" id="statInProgress">0</div>
+                            <div class="stat-label">В процессе</div>
+                        </div>
+                        <div class="stat-chip">
+                            <div class="stat-value" id="statDone">0</div>
+                            <div class="stat-label">Выполнено</div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Ring + Mini Calendar row -->
+                    <div class="dashboard-grid span-3" style="margin-top:0;">
+                        <div class="glass-card span-1"
+                            style="display:flex;align-items:center;justify-content:center;flex-direction:column;">
+                            <div class="progress-ring-wrap">
+                                <svg width="130" height="130" viewBox="0 0 130 130">
+                                    <circle class="ring-bg" cx="65" cy="65" r="54" />
+                                    <circle class="ring-fg" id="progressRing" cx="65" cy="65" r="54"
+                                        stroke-dasharray="339.292" stroke-dashoffset="339.292" />
+                                </svg>
+                                <div class="progress-info">
+                                    <div class="big-percent" id="progressPercent">0%</div>
+                                    <div class="sub-text">Продуктивность</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card span-1">
+                            <h4
+                                style="margin-bottom:10px;font-weight:600;font-size:0.9rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.04em;">
+                                📅 Календарь</h4>
+                            <div class="mini-calendar" id="miniCalendar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Tasks + Quick Actions -->
+                    <div class="dashboard-grid span-3" style="margin-top:0;">
+                        <div class="glass-card span-2">
+                            <h4
+                                style="margin-bottom:12px;font-weight:600;font-size:0.9rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.04em;">
+                                📌 Сегодняшние задачи</h4>
+                            <div class="today-tasks-list" id="todayTasksList">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📭</div>
+                                    <p>Нет задач на сегодня</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card span-1">
+                            <h4
+                                style="margin-bottom:12px;font-weight:600;font-size:0.9rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.04em;">
+                                ⚡ Действия</h4>
+                            <div class="quick-actions" style="flex-direction:column;">
+                                <button class="quick-action-btn primary" id="btnQuickAdd">+ Новая задача</button>
+                                <button class="quick-action-btn" id="btnGoKanban">📋 Открыть доску</button>
+                                <button class="quick-action-btn" id="btnStartPomodoro">⏱️ Pomodoro</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KANBAN VIEW -->
+                <div class="view" id="kanbanView">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                        <h2 style="font-weight:700;letter-spacing:-0.02em;">📋 Доска задач</h2>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <select id="filterPriority"
+                                style="padding:8px 12px;border-radius:var(--radius-full);border:1px solid var(--bg-glass-border-strong);background:var(--input-bg);font-family:var(--font-stack);font-size:0.8rem;color:var(--text-primary);cursor:pointer;">
+                                <option value="all">Все приоритеты</option>
+                                <option value="high">🔥 High</option>
+                                <option value="medium">⚡ Medium</option>
+                                <option value="low">💧 Low</option>
+                            </select>
+                            <select id="filterCategory"
+                                style="padding:8px 12px;border-radius:var(--radius-full);border:1px solid var(--bg-glass-border-strong);background:var(--input-bg);font-family:var(--font-stack);font-size:0.8rem;color:var(--text-primary);cursor:pointer;">
+                                <option value="all">Все категории</option>
+                                <option value="work">💼 Работа</option>
+                                <option value="personal">👤 Личное</option>
+                                <option value="health">🏥 Здоровье</option>
+                                <option value="study">📚 Учёба</option>
+                                <option value="other">📌 Другое</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="kanban-board" id="kanbanBoard">
+                        <!-- To Do -->
+                        <div class="kanban-column" data-status="todo" id="colTodo">
+                            <div class="kanban-col-header">📝 Входящие <span class="col-count" id="countTodo">0</span>
+                            </div>
+                            <div class="kanban-tasks" id="tasksTodo"></div>
+                        </div>
+                        <!-- In Progress -->
+                        <div class="kanban-column" data-status="in-progress" id="colInProgress">
+                            <div class="kanban-col-header">⚙️ В процессе <span class="col-count"
+                                    id="countInProgress">0</span></div>
+                            <div class="kanban-tasks" id="tasksInProgress"></div>
+                        </div>
+                        <!-- Done -->
+                        <div class="kanban-column" data-status="done" id="colDone">
+                            <div class="kanban-col-header">✅ Готово <span class="col-count" id="countDone">0</span>
+                            </div>
+                            <div class="kanban-tasks" id="tasksDone"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" id="fabAdd" title="Добавить задачу">＋</button>
+
+    <!-- TASK MODAL -->
+    <div class="modal-overlay" id="taskModalOverlay">
+        <div class="modal" id="taskModal">
+            <h3 id="modalTitle">Новая задача</h3>
+            <input type="hidden" id="taskEditId">
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" id="taskTitle" placeholder="Введите название задачи...">
+            </div>
+            <div class="form-group">
+                <label>Описание</label>
+                <textarea id="taskDescription" rows="3" placeholder="Детали задачи..."></textarea>
+            </div>
+            <div class="form-group" style="display:flex;gap:12px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:120px;">
+                    <label>Приоритет</label>
+                    <select id="taskPriority">
+                        <option value="low">💧 Low</option>
+                        <option value="medium" selected>⚡ Medium</option>
+                        <option value="high">🔥 High</option>
+                    </select>
+                </div>
+                <div style="flex:1;min-width:120px;">
+                    <label>Категория</label>
+                    <select id="taskCategory">
+                        <option value="work">💼 Работа</option>
+                        <option value="personal">👤 Личное</option>
+                        <option value="health">🏥 Здоровье</option>
+                        <option value="study">📚 Учёба</option>
+                        <option value="other">📌 Другое</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group" style="display:flex;gap:12px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:120px;">
+                    <label>Статус</label>
+                    <select id="taskStatus">
+                        <option value="todo">📝 Входящие</option>
+                        <option value="in-progress">⚙️ В процессе</option>
+                        <option value="done">✅ Готово</option>
+                    </select>
+                </div>
+                <div style="flex:1;min-width:120px;">
+                    <label>Дедлайн</label>
+                    <input type="date" id="taskDeadline">
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-danger" id="btnDeleteTask" style="margin-right:auto;display:none;">🗑
+                    Удалить</button>
+                <button class="btn btn-secondary" id="btnCancelTask">Отмена</button>
+                <button class="btn btn-primary" id="btnSaveTask">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POMODORO PANEL -->
+    <div class="pomodoro-panel" id="pomodoroPanel">
+        <button class="pomodoro-close" id="btnPomodoroClose">✕</button>
+        <h3 style="text-align:center;font-weight:700;">⏱️ Pomodoro</h3>
+        <div class="timer-display" id="pomodoroDisplay">25:00</div>
+        <div class="pomodoro-controls">
+            <button class="btn btn-primary" id="btnPomodoroStart">▶ Старт</button>
+            <button class="btn btn-secondary" id="btnPomodoroPause">⏸ Пауза</button>
+            <button class="btn btn-secondary" id="btnPomodoroReset">↺ Сброс</button>
+        </div>
+        <p style="text-align:center;font-size:0.8rem;color:var(--text-tertiary);">25 мин работы · 5 мин отдых</p>
+    </div>
+
+    <!-- FOCUS MODE OVERLAY -->
+    <div class="focus-overlay" id="focusOverlay">
+        <div class="focus-card">
+            <div style="font-size:3rem;margin-bottom:10px;">🎯</div>
+            <div class="focus-task-title" id="focusTaskTitle">Режим фокуса</div>
+            <p style="color:var(--text-secondary);margin:8px 0;">Сосредоточьтесь на текущей задаче</p>
+            <div class="timer-display" id="focusTimerDisplay" style="font-size:3rem;">25:00</div>
+            <div class="pomodoro-controls" style="margin-top:12px;">
+                <button class="btn btn-primary" id="btnFocusStart">▶ Старт</button>
+                <button class="btn btn-secondary" id="btnFocusPause">⏸ Пауза</button>
+                <button class="btn btn-secondary" id="btnFocusReset">↺ Сброс</button>
+            </div>
+            <button class="btn btn-secondary btn-exit-focus" id="btnExitFocus">Выйти из фокуса</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // ===========================
+            // STATE & STORAGE
+            // ===========================
+            const STORAGE_KEY = 'taskflow_premium_data';
+            const THEME_KEY = 'taskflow_theme';
+
+            let tasks = [];
+            let currentView = 'dashboard';
+            let editingTaskId = null;
+            let pomodoroInterval = null;
+            let pomodoroSeconds = 25 * 60;
+            let pomodoroRunning = false;
+            let focusTimerInterval = null;
+            let focusSeconds = 25 * 60;
+            let focusRunning = false;
+
+            // Load from localStorage
+            function loadData() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) tasks = JSON.parse(raw);
+                } catch (e) {
+                    tasks = [];
+                }
+            }
+
+            function saveData() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            }
+
+            function loadTheme() {
+                const saved = localStorage.getItem(THEME_KEY) || 'light';
+                document.documentElement.setAttribute('data-theme', saved);
+                const toggle = document.getElementById('themeToggle');
+                if (toggle) toggle.checked = saved === 'dark';
+            }
+
+            function saveTheme(theme) {
+                localStorage.setItem(THEME_KEY, theme);
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+
+            // Seed demo data if empty
+            function seedDemoData() {
+                if (tasks.length > 0) return;
+                const today = new Date().toISOString().split('T')[0];
+                const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+                tasks = [
+                    {
+                        id: genId(), title: 'Дизайн главной страницы', description: 'Создать макет в Figma',
+                        priority: 'high', category: 'work', deadline: today, status: 'in-progress',
+                        completed: false, createdAt: Date.now()
+                    },
+                    {
+                        id: genId(), title: 'Утренняя пробежка', description: '30 минут в парке', priority: 'medium',
+                        category: 'health', deadline: today, status: 'todo', completed: false, createdAt: Date
+                            .now() - 3600000
+                    },
+                    {
+                        id: genId(), title: 'Прочитать статью по React', description: 'Новые паттерны',
+                        priority: 'low', category: 'study', deadline: tomorrow, status: 'todo', completed: false,
+                        createdAt: Date.now() - 7200000
+                    },
+                    {
+                        id: genId(), title: 'Купить продукты', description: 'Молоко, хлеб, яйца', priority: 'medium',
+                        category: 'personal', deadline: today, status: 'done', completed: true,
+                        createdAt: Date.now() - 86400000
+                    },
+                    {
+                        id: genId(), title: 'Подготовить презентацию', description: 'Для встречи в пятницу',
+                        priority: 'high', category: 'work', deadline: tomorrow, status: 'in-progress',
+                        completed: false, createdAt: Date.now() - 18000000
+                    },
+                ];
+                saveData();
+            }
+
+            function genId() {
+                return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 6);
+            }
+
+            // ===========================
+            // DOM REFS
+            // ===========================
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            const sidebar = $('#sidebar');
+            const sidebarOverlay = $('#sidebarOverlay');
+            const hamburgerBtn = $('#hamburgerBtn');
+            const themeToggle = $('#themeToggle');
+            const searchInput = $('#searchInput');
+            const fabAdd = $('#fabAdd');
+            const taskModalOverlay = $('#taskModalOverlay');
+            const taskModal = $('#taskModal');
+            const modalTitle = $('#modalTitle');
+            const taskEditId = $('#taskEditId');
+            const taskTitle = $('#taskTitle');
+            const taskDescription = $('#taskDescription');
+            const taskPriority = $('#taskPriority');
+            const taskCategory = $('#taskCategory');
+            const taskStatus = $('#taskStatus');
+            const taskDeadline = $('#taskDeadline');
+            const btnSaveTask = $('#btnSaveTask');
+            const btnCancelTask = $('#btnCancelTask');
+            const btnDeleteTask = $('#btnDeleteTask');
+            const pomodoroPanel = $('#pomodoroPanel');
+            const pomodoroDisplay = $('#pomodoroDisplay');
+            const focusOverlay = $('#focusOverlay');
+            const focusTaskTitle = $('#focusTaskTitle');
+            const focusTimerDisplay = $('#focusTimerDisplay');
+            const filterPriority = $('#filterPriority');
+            const filterCategory = $('#filterCategory');
+            const progressRing = $('#progressRing');
+            const progressPercent = $('#progressPercent');
+
+            // ===========================
+            // NAVIGATION
+            // ===========================
+            function navigateTo(view) {
+                currentView = view;
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.querySelectorAll('.sidebar-nav li a').forEach(a => a.classList.remove('active'));
+                if (view === 'dashboard') {
+                    $('#dashboardView').classList.add('active');
+                    $('#navDashboard').classList.add('active');
+                } else if (view === 'kanban') {
+                    $('#kanbanView').classList.add('active');
+                    $('#navKanban').classList.add('active');
+                }
+                updateAllViews();
+                // Close mobile sidebar
+                closeMobileSidebar();
+            }
+
+            function closeMobileSidebar() {
+                sidebar.classList.remove('mobile-open');
+                sidebarOverlay.classList.remove('active');
+            }
+
+            // Sidebar nav clicks
+            $('#navDashboard').addEventListener('click', (e) => {
+                e.preventDefault();
+                navigateTo('dashboard');
+            });
+            $('#navKanban').addEventListener('click', (e) => {
+                e.preventDefault();
+                navigateTo('kanban');
+            });
+            $('#btnGoKanban')?.addEventListener('click', () => navigateTo('kanban'));
+            $('#btnQuickAdd')?.addEventListener('click', () => openTaskModal());
+
+            // Hamburger
+            hamburgerBtn.addEventListener('click', () => {
+                const isOpen = sidebar.classList.contains('mobile-open');
+                if (isOpen) closeMobileSidebar();
+                else {
+                    sidebar.classList.add('mobile-open');
+                    sidebarOverlay.classList.add('active');
+                }
+            });
+            sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+            // Theme toggle
+            themeToggle.addEventListener('change', () => {
+                saveTheme(themeToggle.checked ? 'dark' : 'light');
+                updateAllViews();
+            });
+
+            // ===========================
+            // TASK MODAL
+            // ===========================
+            function openTaskModal(taskId = null) {
+                editingTaskId = taskId;
+                if (taskId) {
+                    const task = tasks.find(t => t.id === taskId);
+                    if (task) {
+                        modalTitle.textContent = 'Редактировать задачу';
+                        taskEditId.value = task.id;
+                        taskTitle.value = task.title;
+                        taskDescription.value = task.description || '';
+                        taskPriority.value = task.priority;
+                        taskCategory.value = task.category;
+                        taskStatus.value = task.status;
+                        taskDeadline.value = task.deadline || '';
+                        btnDeleteTask.style.display = 'inline-block';
+                    }
+                } else {
+                    modalTitle.textContent = 'Новая задача';
+                    taskEditId.value = '';
+                    taskTitle.value = '';
+                    taskDescription.value = '';
+                    taskPriority.value = 'medium';
+                    taskCategory.value = 'work';
+                    taskStatus.value = 'todo';
+                    taskDeadline.value = '';
+                    btnDeleteTask.style.display = 'none';
+                }
+                taskModalOverlay.classList.add('open');
+                setTimeout(() => taskTitle.focus(), 200);
+            }
+
+            function closeTaskModal() {
+                taskModalOverlay.classList.remove('open');
+                editingTaskId = null;
+            }
+
+            btnSaveTask.addEventListener('click', () => {
+                const title = taskTitle.value.trim();
+                if (!title) return;
+                const taskData = {
+                    title,
+                    description: taskDescription.value.trim(),
+                    priority: taskPriority.value,
+                    category: taskCategory.value,
+                    status: taskStatus.value,
+                    deadline: taskDeadline.value,
+                    completed: taskStatus.value === 'done',
+                };
+
+                if (editingTaskId) {
+                    const idx = tasks.findIndex(t => t.id === editingTaskId);
+                    if (idx >= 0) {
+                        tasks[idx] = { ...tasks[idx], ...taskData };
+                        if (taskData.status === 'done') tasks[idx].completed = true;
+                        else if (taskData.status !== 'done' && tasks[idx].completed) tasks[idx].completed = false;
+                    }
+                } else {
+                    tasks.push({
+                        id: genId(),
+                        ...taskData,
+                        createdAt: Date.now(),
+                    });
+                }
+                saveData();
+                closeTaskModal();
+                updateAllViews();
+            });
+
+            btnCancelTask.addEventListener('click', closeTaskModal);
+            taskModalOverlay.addEventListener('click', (e) => {
+                if (e.target === taskModalOverlay) closeTaskModal();
+            });
+
+            btnDeleteTask.addEventListener('click', () => {
+                if (editingTaskId && confirm('Удалить эту задачу?')) {
+                    tasks = tasks.filter(t => t.id !== editingTaskId);
+                    saveData();
+                    closeTaskModal();
+                    updateAllViews();
+                }
+            });
+
+            fabAdd.addEventListener('click', () => openTaskModal());
+
+            // Close modal on Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (taskModalOverlay.classList.contains('open')) closeTaskModal();
+                    if (pomodoroPanel.classList.contains('open')) closePomodoro();
+                    if (focusOverlay.classList.contains('active')) exitFocusMode();
+                }
+            });
+
+            // ===========================
+            // POMODORO TIMER
+            // ===========================
+            function openPomodoro() {
+                pomodoroPanel.classList.add('open');
+                updatePomodoroDisplay();
+            }
+
+            function closePomodoro() {
+                pomodoroPanel.classList.remove('open');
+                stopPomodoro();
+            }
+
+            function updatePomodoroDisplay() {
+                const m = Math.floor(pomodoroSeconds / 60);
+                const s = pomodoroSeconds % 60;
+                pomodoroDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function startPomodoro() {
+                if (pomodoroRunning) return;
+                pomodoroRunning = true;
+                pomodoroInterval = setInterval(() => {
+                    if (pomodoroSeconds > 0) {
+                        pomodoroSeconds--;
+                        updatePomodoroDisplay();
+                    } else {
+                        stopPomodoro();
+                        alert('🍅 Помидор завершён! Время отдохнуть 5 минут.');
+                        pomodoroSeconds = 5 * 60;
+                        updatePomodoroDisplay();
+                    }
+                }, 1000);
+            }
+
+            function pausePomodoro() {
+                pomodoroRunning = false;
+                if (pomodoroInterval) clearInterval(pomodoroInterval);
+                pomodoroInterval = null;
+            }
+
+            function stopPomodoro() {
+                pausePomodoro();
+                pomodoroSeconds = 25 * 60;
+                updatePomodoroDisplay();
+            }
+
+            function resetPomodoro() {
+                stopPomodoro();
+            }
+
+            $('#btnPomodoroStart').addEventListener('click', startPomodoro);
+            $('#btnPomodoroPause').addEventListener('click', pausePomodoro);
+            $('#btnPomodoroReset').addEventListener('click', resetPomodoro);
+            $('#btnPomodoroClose').addEventListener('click', closePomodoro);
+            $('#btnPomodoroSidebar').addEventListener('click', openPomodoro);
+            $('#btnPomodoroTop').addEventListener('click', openPomodoro);
+            $('#btnStartPomodoro')?.addEventListener('click', openPomodoro);
+            updatePomodoroDisplay();
+
+            // ===========================
+            // FOCUS MODE
+            // ===========================
+            function enterFocusMode() {
+                // Pick first in-progress or todo task
+                const focusTask = tasks.find(t => t.status === 'in-progress') || tasks.find(t => t
+                    .status === 'todo') || null;
+                focusTaskTitle.textContent = focusTask ? focusTask.title : 'Сосредоточьтесь на работе';
+                focusSeconds = 25 * 60;
+                updateFocusTimerDisplay();
+                focusOverlay.classList.add('active');
+                closeMobileSidebar();
+            }
+
+            function exitFocusMode() {
+                focusOverlay.classList.remove('active');
+                stopFocusTimer();
+            }
+
+            function updateFocusTimerDisplay() {
+                const m = Math.floor(focusSeconds / 60);
+                const s = focusSeconds % 60;
+                focusTimerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function startFocusTimer() {
+                if (focusRunning) return;
+                focusRunning = true;
+                focusTimerInterval = setInterval(() => {
+                    if (focusSeconds > 0) {
+                        focusSeconds--;
+                        updateFocusTimerDisplay();
+                    } else {
+                        stopFocusTimer();
+                        alert('🎯 Сессия фокуса завершена! Отличная работа.');
+                        focusSeconds = 5 * 60;
+                        updateFocusTimerDisplay();
+                    }
+                }, 1000);
+            }
+
+            function pauseFocusTimer() {
+                focusRunning = false;
+                if (focusTimerInterval) clearInterval(focusTimerInterval);
+                focusTimerInterval = null;
+            }
+
+            function stopFocusTimer() {
+                pauseFocusTimer();
+                focusSeconds = 25 * 60;
+                updateFocusTimerDisplay();
+            }
+
+            $('#btnFocusStart').addEventListener('click', startFocusTimer);
+            $('#btnFocusPause').addEventListener('click', pauseFocusTimer);
+            $('#btnFocusReset').addEventListener('click', stopFocusTimer);
+            $('#btnExitFocus').addEventListener('click', exitFocusMode);
+            $('#btnFocusModeSidebar').addEventListener('click', enterFocusMode);
+            $('#btnFocusTop').addEventListener('click', enterFocusMode);
+            updateFocusTimerDisplay();
+
+            // ===========================
+            // UPDATE ALL VIEWS
+            // ===========================
+            function getFilteredTasks() {
+                const searchQuery = searchInput.value.toLowerCase().trim();
+                const prioFilter = filterPriority.value;
+                const catFilter = filterCategory.value;
+                return tasks.filter(t => {
+                    const matchSearch = !searchQuery || t.title.toLowerCase().includes(searchQuery) ||
+                        (t.description && t.description.toLowerCase().includes(searchQuery));
+                    const matchPrio = prioFilter === 'all' || t.priority === prioFilter;
+                    const matchCat = catFilter === 'all' || t.category === catFilter;
+                    return matchSearch && matchPrio && matchCat;
+                });
+            }
+
+            function updateAllViews() {
+                updateDashboard();
+                updateKanban();
+                updateBadge();
+                updateProgressRing();
+            }
+
+            function updateBadge() {
+                const total = tasks.filter(t => t.status !== 'done').length;
+                $('#totalBadge').textContent = total;
+            }
+
+            function updateProgressRing() {
+                const total = tasks.length;
+                const done = tasks.filter(t => t.status === 'done').length;
+                const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                const circumference = 339.292; // 2*PI*54
+                const offset = circumference * (1 - pct / 100);
+                progressRing.style.strokeDashoffset = offset;
+                progressPercent.textContent = pct + '%';
+                // Color based on progress
+                if (pct >= 80) progressRing.style.stroke = '#34C759';
+                else if (pct >= 40) progressRing.style.stroke = '#FF9500';
+                else progressRing.style.stroke = '#007AFF';
+            }
+
+            function updateDashboard() {
+                // Greeting
+                const hour = new Date().getHours();
+                let greeting = 'Доброе утро!';
+                if (hour >= 12 && hour < 17) greeting = 'Добрый день!';
+                else if (hour >= 17 && hour < 22) greeting = 'Добрый вечер!';
+                else if (hour >= 22 || hour < 5) greeting = 'Доброй ночи!';
+                $('#greetingText').textContent = greeting;
+
+                // Date
+                const now = new Date();
+                const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+                $('#todayDate').textContent = now.toLocaleDateString('ru-RU', options);
+
+                // Stats
+                const total = tasks.length;
+                const inProgress = tasks.filter(t => t.status === 'in-progress').length;
+                const done = tasks.filter(t => t.status === 'done').length;
+                $('#statTotal').textContent = total;
+                $('#statInProgress').textContent = inProgress;
+                $('#statDone').textContent = done;
+
+                // Today's tasks
+                const todayStr = now.toISOString().split('T')[0];
+                const todayTasks = tasks.filter(t => t.deadline === todayStr || (!t.deadline && t.status !== 'done'));
+                const todayTasksList = $('#todayTasksList');
+                if (todayTasks.length === 0) {
+                    todayTasksList.innerHTML =
+                        '<div class="empty-state"><div class="empty-icon">📭</div><p>Нет задач на сегодня</p></div>';
+                } else {
+                    todayTasksList.innerHTML = todayTasks.map(t => `
+                <div class="today-task-item ${t.status === 'done' ? 'completed' : ''}" data-id="${t.id}" onclick="window._openTaskEdit('${t.id}')">
+                  <div class="task-checkbox ${t.status === 'done' ? 'checked' : ''}" onclick="event.stopPropagation();window._toggleTaskStatus('${t.id}')">${t.status === 'done' ? '✓' : ''}</div>
+                  <span class="task-priority-dot priority-${t.priority}"></span>
+                  <span class="task-title" style="flex:1;">${escapeHtml(t.title)}</span>
+                  <span style="font-size:0.7rem;color:var(--text-tertiary);">${t.category === 'work' ? '💼' : t.category === 'personal' ? '👤' : t.category === 'health' ? '🏥' : t.category === 'study' ? '📚' : '📌'}</span>
+                </div>`).join('');
+                }
+
+                // Mini Calendar
+                renderMiniCalendar();
+            }
+
+            function renderMiniCalendar() {
+                const calendar = $('#miniCalendar');
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth();
+                const today = now.getDate();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const firstDayOfWeek = new Date(year, month, 1).getDay(); // 0=Sun
+                const adjustedFirstDay = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1; // Mon=0
+
+                const dayHeaders = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+                let html = dayHeaders.map(d => `<div class="day-header">${d}</div>`).join('');
+
+                // Days from previous month
+                const prevMonthDays = new Date(year, month, 0).getDate();
+                for (let i = adjustedFirstDay - 1; i >= 0; i--) {
+                    html +=
+                        `<div class="day-cell other-month">${prevMonthDays - i}</div>`;
+                }
+
+                // Current month days
+                const deadlineSet = new Set(tasks.map(t => t.deadline).filter(Boolean));
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const isToday = d === today;
+                    const hasTask = deadlineSet.has(dateStr);
+                    html +=
+                        `<div class="day-cell${isToday ? ' today' : ''}${hasTask ? ' has-task' : ''}">${d}</div>`;
+                }
+
+                // Fill remaining cells
+                const totalCells = adjustedFirstDay + daysInMonth;
+                const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+                for (let i = 1; i <= remaining; i++) {
+                    html += `<div class="day-cell other-month">${i}</div>`;
+                }
+
+                calendar.innerHTML = html;
+            }
+
+            function updateKanban() {
+                const filtered = getFilteredTasks();
+                const todoTasks = filtered.filter(t => t.status === 'todo');
+                const inProgressTasks = filtered.filter(t => t.status === 'in-progress');
+                const doneTasks = filtered.filter(t => t.status === 'done');
+
+                renderKanbanColumn('tasksTodo', todoTasks);
+                renderKanbanColumn('tasksInProgress', inProgressTasks);
+                renderKanbanColumn('tasksDone', doneTasks);
+
+                $('#countTodo').textContent = todoTasks.length;
+                $('#countInProgress').textContent = inProgressTasks.length;
+                $('#countDone').textContent = doneTasks.length;
+            }
+
+            function renderKanbanColumn(containerId, taskList) {
+                const container = $('#' + containerId);
+                if (!container) return;
+                if (taskList.length === 0) {
+                    container.innerHTML =
+                        '<div class="empty-state"><div class="empty-icon">📭</div><p>Пусто</p></div>';
+                } else {
+                    container.innerHTML = taskList.map(t => `
+                <div class="kanban-task-card" draggable="true" data-id="${t.id}" 
+                     ondragstart="window._handleDragStart(event, '${t.id}')" 
+                     ondragend="window._handleDragEnd(event, '${t.id}')"
+                     ondblclick="window._openTaskEdit('${t.id}')">
+                  <div class="card-actions">
+                    <button class="card-action-btn" onclick="event.stopPropagation();window._openTaskEdit('${t.id}')" title="Изменить">✎</button>
+                    <button class="card-action-btn danger" onclick="event.stopPropagation();window._deleteTask('${t.id}')" title="Удалить">✕</button>
+                  </div>
+                  <div class="card-title">${escapeHtml(t.title)}</div>
+                  <div class="card-meta">
+                    <span class="task-priority-dot priority-${t.priority}" style="display:inline-block;"></span>
+                    <span>${t.priority === 'high' ? '🔥' : t.priority === 'medium' ? '⚡' : '💧'}</span>
+                    <span>${t.category === 'work' ? '💼' : t.category === 'personal' ? '👤' : t.category === 'health' ? '🏥' : t.category === 'study' ? '📚' : '📌'}</span>
+                    ${t.deadline ? `<span>📅 ${t.deadline}</span>` : ''}
+                  </div>
+                </div>`).join('');
+                }
+            }
+
+            // ===========================
+            // DRAG & DROP
+            // ===========================
+            let draggedTaskId = null;
+
+            window._handleDragStart = function (event, taskId) {
+                draggedTaskId = taskId;
+                event.target.classList.add('dragging');
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', taskId);
+                // Allow drop on columns
+            };
+
+            window._handleDragEnd = function (event, taskId) {
+                event.target.classList.remove('dragging');
+                draggedTaskId = null;
+                document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('drag-over'));
+            };
+
+            // Setup drop zones
+            function setupDropZones() {
+                const columns = document.querySelectorAll('.kanban-column');
+                columns.forEach(col => {
+                    col.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        col.classList.add('drag-over');
+                    });
+                    col.addEventListener('dragleave', () => {
+                        col.classList.remove('drag-over');
+                    });
+                    col.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        col.classList.remove('drag-over');
+                        const taskId = e.dataTransfer.getData('text/plain') || draggedTaskId;
+                        if (taskId) {
+                            const newStatus = col.dataset.status;
+                            const task = tasks.find(t => t.id === taskId);
+                            if (task && task.status !== newStatus) {
+                                task.status = newStatus;
+                                task.completed = newStatus === 'done';
+                                saveData();
+                                updateAllViews();
+                            }
+                        }
+                        draggedTaskId = null;
+                    });
+                });
+            }
+
+            // ===========================
+            // GLOBAL FUNCTIONS (for onclick in HTML)
+            // ===========================
+            window._openTaskEdit = function (taskId) {
+                openTaskModal(taskId);
+            };
+            window._toggleTaskStatus = function (taskId) {
+                const task = tasks.find(t => t.id === taskId);
+                if (task) {
+                    if (task.status === 'done') {
+                        task.status = 'todo';
+                        task.completed = false;
+                    } else {
+                        task.status = 'done';
+                        task.completed = true;
+                    }
+                    saveData();
+                    updateAllViews();
+                }
+            };
+            window._deleteTask = function (taskId) {
+                if (confirm('Удалить эту задачу?')) {
+                    tasks = tasks.filter(t => t.id !== taskId);
+                    saveData();
+                    updateAllViews();
+                }
+            };
+
+            // ===========================
+            // SEARCH & FILTERS
+            // ===========================
+            searchInput.addEventListener('input', () => {
+                if (currentView === 'kanban') updateKanban();
+                else updateAllViews();
+            });
+            filterPriority.addEventListener('change', () => {
+                if (currentView === 'kanban') updateKanban();
+            });
+            filterCategory.addEventListener('change', () => {
+                if (currentView === 'kanban') updateKanban();
+            });
+
+            // ===========================
+            // ESCAPE HTML
+            // ===========================
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // ===========================
+            // INIT
+            // ===========================
+            function init() {
+                loadTheme();
+                loadData();
+                seedDemoData();
+                saveData();
+                setupDropZones();
+                updateAllViews();
+                updatePomodoroDisplay();
+                updateFocusTimerDisplay();
+
+                // Re-setup drop zones after kanban updates (delegated via MutationObserver or just re-call)
+                // We'll re-setup after each update by calling setupDropZones in updateKanban
+                const origUpdateKanban = updateKanban;
+                updateKanban = function () {
+                    origUpdateKanban();
+                    setTimeout(setupDropZones, 50);
+                };
+                updateKanban();
+            }
+
+            // Override updateKanban to include drop zone setup
+            const _origUpdateKanban = updateKanban;
+            updateKanban = function () {
+                _origUpdateKanban();
+                setTimeout(setupDropZones, 60);
+            };
+
+            init();
+
+            console.log('✅ TaskFlow Premium запущен. Все данные сохраняются локально.');
+            console.log('📋 Функции: Dashboard · Kanban · Drag & Drop · Pomodoro · Focus Mode · Dark Theme · Поиск · Фильтры');
+        })();
+    </script>
+</body>
+
+</html>
